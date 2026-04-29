@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenCode Tutorial — Interactive Guide</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --text: #e0e0e8;
+    --text-dim: #888899;
+    --accent: #6c5ce7;
+    --accent2: #a29bfe;
+    --green: #00cec9;
+    --red: #ff6b6b;
+    --orange: #fdcb6e;
+    --yellow: #ffeaa7;
+    --blue: #74b9ff;
+    --pink: #fd79a8;
+    --radius: 12px;
+    --glow: 0 0 30px rgba(108, 92, 231, 0.15);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 40%, rgba(108,92,231,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 70% 60%, rgba(0,206,201,0.06) 0%, transparent 50%);
+    animation: drift 20s ease-in-out infinite;
+  }
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-3%, 2%); }
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 700px; }
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--accent2), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+  }
+  .hero p { font-size: 1.25rem; color: var(--text-dim); margin-bottom: 2.5rem; }
+  .hero-btn {
+    display: inline-block;
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(108,92,231,0.3);
+  }
+  .hero-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(108,92,231,0.5); }
+
+  /* ── Progress Bar ── */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    z-index: 1000;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 260px;
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 0;
+    overflow-y: auto;
+    transition: transform 0.3s ease;
+  }
+  .sidebar-logo {
+    padding: 0 1.5rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+  .sidebar-logo h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+    background: linear-gradient(135deg, var(--accent2), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .sidebar-logo span {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    display: block;
+    margin-top: 0.2rem;
+  }
+  .sidebar-section {
+    padding: 0.5rem 0;
+  }
+  .sidebar-section-title {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    padding: 0 1.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 1.5rem;
+    color: var(--text-dim);
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+  }
+  .sidebar a:hover {
+    color: var(--text);
+    background: rgba(108,92,231,0.06);
+    text-decoration: none;
+  }
+  .sidebar a.active {
+    color: var(--accent2);
+    background: rgba(108,92,231,0.08);
+    border-left-color: var(--accent);
+  }
+  .sidebar a .icon { font-size: 1rem; width: 20px; text-align: center; }
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+  .sidebar-footer a { color: var(--blue); font-size: 0.75rem; padding: 0; }
+
+  /* ── Hamburger (mobile) ── */
+  .sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: 1rem; left: 1rem;
+    z-index: 300;
+    width: 40px; height: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sidebar-toggle span {
+    display: block;
+    width: 18px; height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 150;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-toggle { display: flex; }
+    .sidebar-overlay.open { display: block; }
+    .toc { display: none; }
+    body { padding-left: 0; }
+  }
+  @media (min-width: 901px) {
+    body { padding-left: 260px; }
+    .hero { padding-left: 2rem; }
+  }
+
+  /* ── Right-side dot nav ── */
+  .toc {
+    position: fixed;
+    top: 50%;
+    right: 1.5rem;
+    transform: translateY(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .toc a {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.3s;
+    display: block;
+  }
+  .toc a.active { background: var(--accent); box-shadow: 0 0 10px var(--accent); transform: scale(1.3); }
+  @media (max-width: 900px) { .toc { display: none; } }
+
+  /* ── Sections ── */
+  .section {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+  .section-label {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent2);
+    background: rgba(108,92,231,0.12);
+    padding: 0.3rem 0.9rem;
+    border-radius: 50px;
+    margin-bottom: 1rem;
+  }
+  h2 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 2rem 0 0.8rem;
+    color: var(--accent2);
+  }
+  p, li { color: var(--text); font-size: 1rem; }
+  p { margin-bottom: 1rem; }
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1rem; }
+  li { margin-bottom: 0.4rem; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    transition: border-color 0.3s;
+  }
+  .card:hover { border-color: var(--accent); box-shadow: var(--glow); }
+
+  /* ── Code Blocks ── */
+  pre {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.5rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    position: relative;
+  }
+  code {
+    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.9em;
+  }
+  :not(pre) > code {
+    background: rgba(108,92,231,0.15);
+    padding: 0.15em 0.45em;
+    border-radius: 4px;
+    color: var(--accent2);
+  }
+  .copy-btn {
+    position: absolute;
+    top: 0.6rem; right: 0.6rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  pre:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+
+  /* ── Comparison Table ── */
+  .table-wrap { overflow-x: auto; margin: 1.5rem 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding: 0.8rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    color: var(--text-dim);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  tr:hover td { background: rgba(108,92,231,0.04); }
+
+  /* ── Quiz ── */
+  .quiz-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+  .quiz-block h3 {
+    margin-top: 0;
+    color: var(--orange);
+    font-size: 1.1rem;
+  }
+  .quiz-question {
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin-bottom: 1.2rem;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.6rem; }
+  .quiz-opt {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 1rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+  }
+  .quiz-opt:hover { border-color: var(--accent); background: rgba(108,92,231,0.06); }
+  .quiz-opt.selected { border-color: var(--accent); background: rgba(108,92,231,0.1); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(0,206,201,0.1); }
+  .quiz-opt.wrong { border-color: var(--red); background: rgba(255,107,107,0.08); }
+  .quiz-opt .marker {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .quiz-opt.selected .marker { border-color: var(--accent); color: var(--accent); }
+  .quiz-opt.correct .marker { border-color: var(--green); color: var(--green); }
+  .quiz-opt.wrong .marker { border-color: var(--red); color: var(--red); }
+  .quiz-feedback {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb { background: rgba(0,206,201,0.1); border: 1px solid rgba(0,206,201,0.3); color: var(--green); }
+  .quiz-feedback.wrong-fb { background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.2); color: var(--red); }
+  .quiz-submit {
+    margin-top: 1rem;
+    padding: 0.7rem 2rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .quiz-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+  .quiz-submit:not(:disabled):hover { opacity: 0.85; }
+
+  /* ── Score Dashboard ── */
+  .score-board {
+    background: linear-gradient(135deg, rgba(108,92,231,0.12), rgba(0,206,201,0.08));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin: 3rem 0;
+    text-align: center;
+  }
+  .score-board h2 { color: var(--accent2); margin-bottom: 0.5rem; }
+  .score-num {
+    font-size: 3.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent2), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .score-label { color: var(--text-dim); margin-top: 0.3rem; }
+  .score-bar-track {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    margin-top: 1.5rem;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 4px;
+    transition: width 0.6s ease;
+    width: 0%;
+  }
+
+  /* ── Interactive Terminal Sim ── */
+  .terminal-sim {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 1.5rem 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background: #161b22;
+    border-bottom: 1px solid var(--border);
+  }
+  .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .terminal-dot.r { background: #ff5f56; }
+  .terminal-dot.y { background: #ffbd2e; }
+  .terminal-dot.g { background: #27c93f; }
+  .terminal-body {
+    padding: 1.2rem;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    min-height: 180px;
+    color: #c9d1d9;
+  }
+  .terminal-body .prompt { color: var(--green); }
+  .terminal-body .cmd { color: #fff; }
+  .terminal-body .comment { color: #6a737d; }
+  .terminal-body .highlight { color: var(--accent2); }
+  .terminal-body .output { color: #8b949e; }
+  .cursor-blink {
+    display: inline-block;
+    width: 8px; height: 16px;
+    background: var(--green);
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── Collapsible ── */
+  .collapsible {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin: 1rem 0;
+    overflow: hidden;
+  }
+  .collapsible-header {
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    user-select: none;
+    transition: background 0.2s;
+  }
+  .collapsible-header:hover { background: var(--surface2); }
+  .collapsible-header .arrow { transition: transform 0.3s; font-size: 0.8rem; }
+  .collapsible.open .collapsible-header .arrow { transform: rotate(90deg); }
+  .collapsible-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    padding: 0 1.5rem;
+  }
+  .collapsible.open .collapsible-body {
+    max-height: 2000px;
+    padding: 0 1.5rem 1.5rem;
+  }
+
+  /* ── Tags ── */
+  .tag {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .tag-free { background: rgba(0,206,201,0.15); color: var(--green); }
+  .tag-paid { background: rgba(253,203,110,0.15); color: var(--orange); }
+  .tag-tip { background: rgba(108,92,231,0.12); color: var(--accent2); }
+
+  /* ── Animations ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .section { padding: 3rem 1.2rem; }
+    h2 { font-size: 1.7rem; }
+    .quiz-block { padding: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Mobile hamburger -->
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+  <span></span><span></span><span></span>
+</button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Left Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <h2>⟨ /opencode ⟩</h2>
+    <span>Interactive Tutorial · 2026</span>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="#hero" onclick="closeSidebar()"><span class="icon">🏠</span> Overview</a>
+    <a href="#install" onclick="closeSidebar()"><span class="icon">📦</span> Installation</a>
+    <a href="#models" onclick="closeSidebar()"><span class="icon">🤖</span> Model Setup & Zen</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Core Concepts</div>
+    <a href="#modes" onclick="closeSidebar()"><span class="icon">🔀</span> Plan vs Build Mode</a>
+    <a href="#agents" onclick="closeSidebar()"><span class="icon">📄</span> AGENTS.md</a>
+    <a href="#practice" onclick="closeSidebar()"><span class="icon">⚡</span> Best Practices</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Test Yourself</div>
+    <a href="#quiz" onclick="closeSidebar()"><span class="icon">🧠</span> Quiz (8 questions)</a>
+  </div>
+
+  <div class="sidebar-footer">
+    <a href="https://opencode.ai/docs">Official Docs</a> · <a href="https://github.com/anomalyco/opencode">GitHub</a>
+  </div>
+</nav>
+
+<!-- Right-side dot nav (desktop only) -->
+<nav class="toc" id="toc">
+  <a href="#hero" title="Top"></a>
+  <a href="#install" title="Installation"></a>
+  <a href="#models" title="Models"></a>
+  <a href="#modes" title="Plan vs Build"></a>
+  <a href="#agents" title="AGENTS.md"></a>
+  <a href="#practice" title="Best Practices"></a>
+  <a href="#quiz" title="Quiz"></a>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="hero">
+  <div class="hero-content">
+    <h1>OpenCode Tutorial</h1>
+    <p>The interactive guide to mastering the open-source AI coding agent for the terminal.</p>
+    <a href="#install" class="hero-btn">Start Learning ↓</a>
+  </div>
+</section>
+
+<!-- ═══ 1. INSTALLATION ═══ -->
+<section class="section fade-in" id="install">
+  <span class="section-label">01 — Installation</span>
+  <h2>Get OpenCode Running</h2>
+  <p>OpenCode is 100% free and open-source. You only pay for API token usage (or use free models).</p>
+
+  <h3>Quick Install (Recommended)</h3>
+  <pre id="code-install"><button class="copy-btn" onclick="copyCode(this)">Copy</button><code><span class="prompt">$</span> <span class="cmd">curl -fsSL https://opencode.ai/install | bash</span></code></pre>
+
+  <h3>Package Managers</h3>
+
+  <div class="collapsible" onclick="toggleCollapse(this)">
+    <div class="collapsible-header">macOS / Linux — Homebrew <span class="arrow">▶</span></div>
+    <div class="collapsible-body">
+      <pre><code><span class="prompt">$</span> <span class="cmd">brew install anomalyco/tap/opencode</span>
+<span class="comment"># Use the anomalyco/tap for latest releases</span></code></pre>
+    </div>
+  </div>
+
+  <div class="collapsible" onclick="toggleCollapse(this)">
+    <div class="collapsible-header">Node.js (npm / bun / pnpm / yarn) <span class="arrow">▶</span></div>
+    <div class="collapsible-body">
+      <pre><code><span class="prompt">$</span> <span class="cmd">npm install -g opencode-ai</span>
+<span class="comment"># or</span>
+<span class="prompt">$</span> <span class="cmd">bun add -g opencode-ai</span>
+<span class="comment"># or</span>
+<span class="prompt">$</span> <span class="cmd">pnpm add -g opencode-ai</span></code></pre>
+    </div>
+  </div>
+
+  <div class="collapsible" onclick="toggleCollapse(this)">
+    <div class="collapsible-header">Windows (Chocolatey / Scoop) <span class="arrow">▶</span></div>
+    <div class="collapsible-body">
+      <pre><code><span class="prompt">C:\&gt;</span> <span class="cmd">choco install opencode</span>
+<span class="comment"># or</span>
+<span class="prompt">C:\&gt;</span> <span class="cmd">scoop install opencode</span></code></pre>
+    </div>
+  </div>
+
+  <div class="collapsible" onclick="toggleCollapse(this)">
+    <div class="collapsible-header">Arch Linux / Docker / Mise <span class="arrow">▶</span></div>
+    <div class="collapsible-body">
+      <pre><code><span class="comment"># Arch Linux</span>
+<span class="prompt">$</span> <span class="cmd">sudo pacman -S opencode</span>
+<span class="comment"># or AUR (latest)</span>
+<span class="prompt">$</span> <span class="cmd">paru -S opencode-bin</span>
+
+<span class="comment"># Docker</span>
+<span class="prompt">$</span> <span class="cmd">docker run -it --rm ghcr.io/anomalyco/opencode</span>
+
+<span class="comment"># Mise</span>
+<span class="prompt">$</span> <span class="cmd">mise use -g github:anomalyco/opencode</span></code></pre>
+    </div>
+  </div>
+
+  <h3>Verify</h3>
+  <pre><code><span class="prompt">$</span> <span class="cmd">opencode --version</span></code></pre>
+
+  <h3>Best Terminal Emulators</h3>
+  <p>For the best TUI experience, use a modern terminal:</p>
+  <ul>
+    <li><strong>WezTerm</strong> — cross-platform, GPU-accelerated</li>
+    <li><strong>Ghostty</strong> — Linux & macOS, fast</li>
+    <li><strong>Alacritty</strong> — cross-platform, minimal</li>
+    <li><strong>Kitty</strong> — Linux & macOS, feature-rich</li>
+  </ul>
+</section>
+
+<!-- ═══ 2. MODELS & ZEN ═══ -->
+<section class="section fade-in" id="models">
+  <span class="section-label">02 — Model Setup</span>
+  <h2>Choose Your AI Provider</h2>
+  <p>OpenCode supports 75+ models. The easiest path: <strong>OpenCode Zen</strong> — curated, optimized, with free options.</p>
+
+  <h3>Setting Up Zen</h3>
+
+  <!-- Terminal Simulation -->
+  <div class="terminal-sim">
+    <div class="terminal-bar">
+      <span class="terminal-dot r"></span>
+      <span class="terminal-dot y"></span>
+      <span class="terminal-dot g"></span>
+      <span style="color:#6a737d;font-size:0.8rem;margin-left:0.5rem">opencode — terminal</span>
+    </div>
+    <div class="terminal-body" id="term-sim">
+      <div><span class="prompt">❯ </span><span class="cmd">opencode</span></div>
+      <div class="output" style="margin-top:0.5rem">Welcome to OpenCode v2.4.1</div>
+      <div class="output">Project: my-saas-app</div>
+      <div style="margin-top:0.8rem"><span class="prompt">❯ </span><span class="highlight">/connect</span></div>
+      <div class="output" style="margin-top:0.5rem">Select a provider:</div>
+      <div class="output">  1. opencode (Zen) ← Recommended</div>
+      <div class="output">  2. OpenAI</div>
+      <div class="output">  3. Anthropic</div>
+      <div class="output">  4. Google Gemini</div>
+      <div class="output">  5. Ollama (local)</div>
+      <div style="margin-top:0.5rem"><span class="prompt">❯ </span><span class="cmd">1</span></div>
+      <div class="output" style="margin-top:0.5rem">✓ Opening <span class="highlight">opencode.ai/auth</span> in browser...</div>
+      <div class="output">Paste your API key: <span class="cursor-blink"></span></div>
+    </div>
+  </div>
+
+  <h3>Zen Free Models <span class="tag tag-free">FREE</span></h3>
+  <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:0.8rem">As of April 29, 2026. Free models are available for a limited time — collected data may be used to improve the models.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Model</th><th>Model ID</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Big Pickle</strong></td><td><code>big-pickle</code></td><td>Stealth model, free for limited time</td></tr>
+        <tr><td><strong>MiniMax M2.5 Free</strong></td><td><code>minimax-m2.5-free</code></td><td>Feedback collection period</td></tr>
+        <tr><td><strong>Ling 2.6 Flash Free</strong></td><td><code>ling-2.6-flash</code></td><td>Feedback collection period</td></tr>
+        <tr><td><strong>Hy3 Preview Free</strong></td><td><code>hy3-preview-free</code></td><td>Feedback collection period</td></tr>
+        <tr><td><strong>Nemotron 3 Super Free</strong></td><td><code>nemotron-3-super-free</code></td><td>NVIDIA trial — not for production/sensitive data</td></tr>
+        <tr><td><strong>GPT 5 Nano</strong></td><td><code>gpt-5-nano</code></td><td>Free, OpenAI data retention applies</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Zen Popular Paid Models <span class="tag tag-paid">PAY-AS-YOU-GO</span></h3>
+  <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:0.8rem">Prices per 1M tokens. As of April 29, 2026. Full list at <a href="https://opencode.ai/docs/zen">opencode.ai/docs/zen</a>.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Model</th><th>Input</th><th>Output</th><th>Best For</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Claude Opus 4.7</strong></td><td>$5.00/1M</td><td>$25.00/1M</td><td>Top-tier reasoning & complex tasks</td></tr>
+        <tr><td><strong>Claude Sonnet 4.6</strong></td><td>$3.00/1M</td><td>$15.00/1M</td><td>Best balance of quality & cost</td></tr>
+        <tr><td><strong>GPT 5.5</strong></td><td>$5.00/1M</td><td>$30.00/1M</td><td>Latest OpenAI flagship</td></tr>
+        <tr><td><strong>GPT 5.4</strong></td><td>$2.50/1M</td><td>$15.00/1M</td><td>Strong general coding</td></tr>
+        <tr><td><strong>GPT 5.4 Mini</strong></td><td>$0.75/1M</td><td>$4.50/1M</td><td>Budget-friendly OpenAI</td></tr>
+        <tr><td><strong>Gemini 3.1 Pro</strong></td><td>$2.00/1M</td><td>$12.00/1M</td><td>Multimodal, large context</td></tr>
+        <tr><td><strong>Gemini 3 Flash</strong></td><td>$0.50/1M</td><td>$3.00/1M</td><td>Fast & cheap</td></tr>
+        <tr><td><strong>Qwen3.6 Plus</strong></td><td>$0.50/1M</td><td>$3.00/1M</td><td>Budget coding</td></tr>
+        <tr><td><strong>Qwen3.5 Plus</strong></td><td>$0.20/1M</td><td>$1.20/1M</td><td>Ultra-budget coding</td></tr>
+        <tr><td><strong>Kimi K2.6</strong></td><td>$0.95/1M</td><td>$4.00/1M</td><td>Strong reasoning, good value</td></tr>
+        <tr><td><strong>MiniMax M2.7</strong></td><td>$0.30/1M</td><td>$1.20/1M</td><td>Cheapest paid option</td></tr>
+        <tr><td><strong>GLM 5.1</strong></td><td>$1.40/1M</td><td>$4.40/1M</td><td>Chinese-language optimized</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <p><span class="tag tag-tip">💡 TIP</span> Start with free models to learn the workflow. Most developers spend <strong>$5–20/month</strong> once they upgrade. Use <code>/models</code> inside the TUI to switch at any time.</p>
+  </div>
+
+  <h3>OpenCode Go — Subscription Plan <span class="tag tag-paid">$5 FIRST MONTH</span></h3>
+  <p>OpenCode Go is a low-cost subscription that gives you reliable access to popular <strong>open coding models</strong> with global hosting (US, EU, Singapore).</p>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+      <div style="font-size:2rem;font-weight:800;color:var(--green)">$5<span style="font-size:0.9rem;font-weight:400;color:var(--text-dim)"> /first month</span></div>
+      <div style="font-size:1.1rem;color:var(--text-dim)">then $10/month · cancel anytime</div>
+    </div>
+  </div>
+
+  <h3 style="font-size:1.1rem;margin-top:1.5rem">Available Models</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Model</th><th>Model ID</th><th>Category</th></tr></thead>
+      <tbody>
+        <tr><td><strong>DeepSeek V4 Pro</strong></td><td><code>deepseek-v4-pro</code></td><td>Reasoning</td></tr>
+        <tr><td><strong>DeepSeek V4 Flash</strong></td><td><code>deepseek-v4-flash</code></td><td>Fast & cheap</td></tr>
+        <tr><td><strong>MiMo-V2.5-Pro</strong></td><td><code>mimo-v2.5-pro</code></td><td>Coding</td></tr>
+        <tr><td><strong>MiMo-V2-Pro</strong></td><td><code>mimo-v2-pro</code></td><td>Coding</td></tr>
+        <tr><td><strong>MiMo-V2-Omni</strong></td><td><code>mimo-v2-omni</code></td><td>Multimodal</td></tr>
+        <tr><td><strong>Qwen3.6 Plus</strong></td><td><code>qwen3.6-plus</code></td><td>General coding</td></tr>
+        <tr><td><strong>Qwen3.5 Plus</strong></td><td><code>qwen3.5-plus</code></td><td>Budget coding</td></tr>
+        <tr><td><strong>Kimi K2.6</strong></td><td><code>kimi-k2.6</code></td><td>Reasoning</td></tr>
+        <tr><td><strong>Kimi K2.5</strong></td><td><code>kimi-k2.5</code></td><td>Reasoning</td></tr>
+        <tr><td><strong>GLM 5.1</strong></td><td><code>glm-5.1</code></td><td>General</td></tr>
+        <tr><td><strong>GLM 5</strong></td><td><code>glm-5</code></td><td>General</td></tr>
+        <tr><td><strong>MiniMax M2.7</strong></td><td><code>minimax-m2.7</code></td><td>Budget</td></tr>
+        <tr><td><strong>MiniMax M2.5</strong></td><td><code>minimax-m2.5</code></td><td>Budget</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size:1.1rem;margin-top:1.5rem">Usage Limits</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Window</th><th>Limit</th></tr></thead>
+      <tbody>
+        <tr><td>5 hours</td><td>$12 of usage</td></tr>
+        <tr><td>Weekly</td><td>$30 of usage</td></tr>
+        <tr><td>Monthly</td><td>$60 of usage</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:0.85rem;color:var(--text-dim)">Limits are in dollar value — cheaper models like Qwen3.5 Plus allow more requests (~50,500/month), while GLM-5.1 allows fewer (~4,300/month). If you hit limits, Go can fall back to your Zen balance.</p>
+
+  <div class="card">
+    <p><span class="tag tag-tip">💡 ZEN vs GO</span> <strong>Zen</strong> = pay-as-you-go, 75+ models (including proprietary like GPT 5.5, Claude Opus 4.7). <strong>Go</strong> = flat subscription, 14 open models, great for heavy usage on a budget.</p>
+  </div>
+</section>
+
+<!-- ═══ 3. PLAN VS BUILD ═══ -->
+<section class="section fade-in" id="modes">
+  <span class="section-label">03 — Modes</span>
+  <h2>Plan Mode vs Build Mode</h2>
+  <p>This is OpenCode's killer feature. Two modes separate <em>thinking</em> from <em>doing</em>, preventing costly mistakes.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>🧠 Plan Mode</th><th>🔨 Build Mode</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Access</strong></td><td>Read-only</td><td>Read + Write</td></tr>
+        <tr><td><strong>Can modify files?</strong></td><td>❌ No</td><td>✅ Yes</td></tr>
+        <tr><td><strong>Can run commands?</strong></td><td>❌ No</td><td>✅ Yes</td></tr>
+        <tr><td><strong>Best for</strong></td><td>Analyzing, planning, exploring</td><td>Implementing, building, fixing</td></tr>
+        <tr><td><strong>Switch</strong></td><td colspan="2" style="text-align:center"><code>Tab</code> key to toggle</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The Recommended Workflow</h3>
+
+  <div class="terminal-sim">
+    <div class="terminal-bar">
+      <span class="terminal-dot r"></span>
+      <span class="terminal-dot y"></span>
+      <span class="terminal-dot g"></span>
+      <span style="color:#6a737d;font-size:0.8rem;margin-left:0.5rem">workflow demo</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="comment">── Step 1: Navigate & Launch ──</span></div>
+      <div style="margin-top:0.4rem"><span class="prompt">$</span> <span class="cmd">cd /path/to/your/project</span></div>
+      <div style="margin-top:0.3rem"><span class="prompt">$</span> <span class="cmd">opencode</span></div>
+      <div class="output" style="margin-top:0.4rem">→ OpenCode launches in your project directory</div>
+      <div style="margin-top:1rem"><span class="comment">── Step 2: Plan ──</span></div>
+      <div style="margin-top:0.4rem"><span style="color:var(--orange)">[Plan]</span> <span class="cmd">How would you implement soft-delete for notes?</span></div>
+      <div style="margin-top:0.3rem"><span style="color:var(--orange)">[Plan]</span> <span class="cmd">Look at @packages/functions/src/notes.ts for context.</span></div>
+      <div class="output" style="margin-top:0.4rem">→ OpenCode analyzes codebase, proposes approach</div>
+      <div class="output">→ You review, give feedback, iterate</div>
+      <div style="margin-top:1rem"><span class="comment">── Step 3: Switch ──</span></div>
+      <div style="margin-top:0.4rem"><span class="highlight">[Tab]</span> <span class="output">→ Build mode activated</span></div>
+      <div style="margin-top:1rem"><span class="comment">── Step 4: Build ──</span></div>
+      <div style="margin-top:0.4rem"><span style="color:var(--green)">[Build]</span> <span class="cmd">Sounds good, implement it.</span></div>
+      <div class="output" style="margin-top:0.4rem">→ OpenCode makes the changes</div>
+      <div style="margin-top:1rem"><span class="comment">── Step 5: Undo if needed ──</span></div>
+      <div style="margin-top:0.4rem"><span class="highlight">/undo</span> <span class="output">→ Reverts changes, shows original prompt</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p><span class="tag tag-tip">⚠️ RULE</span> <strong>Always Plan before Build for complex features.</strong> It's cheaper to catch design issues at the planning stage than to undo bad code changes.</p>
+  </div>
+
+  <h3>When to Use Each Mode</h3>
+  <ul>
+    <li><strong>Plan mode:</strong> New features, debugging complex issues, refactoring large sections, understanding unfamiliar code</li>
+    <li><strong>Build mode:</strong> After reviewing a plan, quick fixes, straightforward changes, running tests</li>
+  </ul>
+</section>
+
+<!-- ═══ 4. AGENTS.MD ═══ -->
+<section class="section fade-in" id="agents">
+  <span class="section-label">04 — AGENTS.md</span>
+  <h2>Project Context File</h2>
+  <p><code>AGENTS.md</code> is onboarding documentation for your AI pair programmer. It tells OpenCode about your project so suggestions match your actual codebase.</p>
+
+  <h3>Quick Setup</h3>
+  <pre><code><span class="prompt">$</span> <span class="cmd">cd /path/to/your/project</span>
+<span class="prompt">$</span> <span class="cmd">opencode</span>
+<span class="prompt">❯</span> <span class="highlight">/init</span>
+<span class="output">→ OpenCode analyzes your project and generates AGENTS.md</span></code></pre>
+
+  <h3>Manual Template</h3>
+  <pre><code><span class="comment"># Project: My SaaS App</span>
+
+<span class="comment">## Tech Stack</span>
+<span class="output">- Next.js 14 with App Router
+- TypeScript
+- Tailwind CSS
+- PostgreSQL with Prisma ORM</span>
+
+<span class="comment">## Conventions</span>
+<span class="output">- Use functional components exclusively
+- Prefer React Server Components when possible
+- Follow REST API naming conventions
+- Write tests for all new features (Vitest)
+- Use Zod for runtime validation</span>
+
+<span class="comment">## Project Structure</span>
+<span class="output">- /app          → Next.js App Router pages & layouts
+- /components   → Reusable UI components
+- /lib          → Utility functions, helpers, DB client
+- /prisma       → Database schema and migrations
+- /tests        → Test files</span>
+
+<span class="comment">## Important Notes</span>
+<span class="output">- Never modify prisma/migrations directly
+- Auth handled by NextAuth.js in /lib/auth.ts
+- We use conventional commits (feat:, fix:, chore:)</span></code></pre>
+
+  <h3>What to Include</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Section</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Tech Stack</strong></td><td>Languages, frameworks, databases, tools</td></tr>
+        <tr><td><strong>Conventions</strong></td><td>Coding style, naming rules, patterns</td></tr>
+        <tr><td><strong>Structure</strong></td><td>Directory layout and what lives where</td></tr>
+        <tr><td><strong>Important Notes</strong></td><td>Gotchas, things to never touch, domain rules</td></tr>
+        <tr><td><strong>Testing</strong></td><td>How tests are written and run</td></tr>
+        <tr><td><strong>Deployment</strong></td><td>How the project gets deployed</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <p><span class="tag tag-tip">💡 WHY</span> Without AGENTS.md, OpenCode reverse-engineers your project from scratch every time. With it, suggestions match your style, paths are correct, and patterns stay consistent.</p>
+  </div>
+</section>
+
+<!-- ═══ 5. BEST PRACTICES ═══ -->
+<section class="section fade-in" id="practice">
+  <span class="section-label">05 — Best Practices</span>
+  <h2>Work Smarter with OpenCode</h2>
+
+  <div class="collapsible" onclick="toggleCollapse(this)">
+    <div class="collapsible-header">🎯 Be Specific in Prompts <span class="arrow">▶</span></div>
+    <div class="collapsible-body">
+      <p><strong>Bad:</strong> "Fix the bug"</p>
+      <p><strong>Good:</strong> "The login form in <code>@app/auth/login.tsx</code> throws a 500 when the email field contains a '+' character. Fix the validation regex."</p>
+      <p>The more context you give, the better the result. Talk to it like a junior developer who's never seen your code.</p>
+    </div>
+  </div>
+
+  <div class="collapsible" onclick="toggleCollapse(this)">
+    <div class="collapsible-header">📁 Use File References (@) <span class="arrow">▶</span></div>
+    <div class="collapsible-body">
+      <pre><code><span class="prompt">❯</span> <span class="cmd">Refactor the queries in @lib/db/queries.ts</span>
+<span class="cmd">  to use the repository pattern. See @lib/db/users.ts</span>
+<span class="cmd">  for an example.</span></code></pre>
+      <p>The <code>@</code> symbol pulls files into context — OpenCode reads them directly.</p>
+    </div>
+  </div>
+
+  <div class="collapsible" onclick="toggleCollapse(this)">
+    <div class="collapsible-header">🖼️ Use Images for UI Work <span class="arrow">▶</span></div>
+    <div class="collapsible-body">
+      <p>Drag and drop screenshots, mockups, or design references directly into the terminal. OpenCode can analyze images and generate matching code.</p>
+      <pre><code><span class="prompt">❯</span> <span class="cmd">[Drag dashboard-mockup.png into terminal]</span>
+<span class="cmd">Create React components matching this design.</span></code></pre>
+    </div>
+  </div>
+
+  <div class="collapsible" onclick="toggleCollapse(this)">
+    <div class="collapsible-header">💰 Cost Management <span class="arrow">▶</span></div>
+    <div class="collapsible-body">
+      <ul>
+        <li>Start with free Zen models while learning</li>
+        <li>Use <code>/models</code> to check pricing before switching</li>
+        <li>Plan mode costs tokens too — but it's cheaper than fixing bad code</li>
+        <li>Most developers average <strong>$5–20/month</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="collapsible" onclick="toggleCollapse(this)">
+    <div class="collapsible-header">🔗 GitHub Integration <span class="arrow">▶</span></div>
+    <div class="collapsible-body">
+      <p>Mention <code>/opencode</code> or <code>/oc</code> in GitHub issue or PR comments:</p>
+      <pre><code><span class="comment"># In a GitHub issue comment:</span>
+/opencode Fix the bug described in this issue</code></pre>
+      <p>OpenCode runs in GitHub Actions, creates a branch, and submits a PR with the changes.</p>
+    </div>
+  </div>
+
+  <div class="collapsible" onclick="toggleCollapse(this)">
+    <div class="collapsible-header">🔀 Non-Interactive Mode <span class="arrow">▶</span></div>
+    <div class="collapsible-body">
+      <pre><code><span class="prompt">$</span> <span class="cmd">opencode -p "Explain the auth flow in this Go project"</span></code></pre>
+      <p>Runs the prompt, prints the result, exits. Great for CI pipelines, scripts, and automation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 6. QUIZ ═══ -->
+<section class="section fade-in" id="quiz">
+  <span class="section-label">06 — Quiz</span>
+  <h2>Test Your Knowledge</h2>
+  <p>See how much you've learned. Answer all questions and check your score at the end.</p>
+
+  <!-- Score Board -->
+  <div class="score-board" id="scoreBoard">
+    <h2>Your Score</h2>
+    <div class="score-num" id="scoreNum">0 / 8</div>
+    <div class="score-label" id="scoreLabel">Answer questions below to begin</div>
+    <div class="score-bar-track"><div class="score-bar-fill" id="scoreBar"></div></div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="quiz-block" data-correct="2" id="q1">
+    <h3>Question 1 of 8</h3>
+    <div class="quiz-question">What is the recommended one-line install command for OpenCode?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-idx="0" onclick="selectOption(this)"><span class="marker">A</span><span><code>apt install opencode</code></span></div>
+      <div class="quiz-opt" data-idx="1" onclick="selectOption(this)"><span class="marker">B</span><span><code>npm install -g opencode</code></span></div>
+      <div class="quiz-opt" data-idx="2" onclick="selectOption(this)"><span class="marker">C</span><span><code>curl -fsSL https://opencode.ai/install | bash</code></span></div>
+      <div class="quiz-opt" data-idx="3" onclick="selectOption(this)"><span class="marker">D</span><span><code>brew install opencode</code></span></div>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! The curl script is the recommended method — it auto-detects your OS and architecture.</div>
+    <div class="quiz-feedback wrong-fb">❌ Not quite. The recommended method is <code>curl -fsSL https://opencode.ai/install | bash</code> — it handles OS detection automatically.</div>
+    <button class="quiz-submit" disabled onclick="checkAnswer(this)">Check Answer</button>
+  </div>
+
+  <!-- Q2 -->
+  <div class="quiz-block" data-correct="0" id="q2">
+    <h3>Question 2 of 8</h3>
+    <div class="quiz-question">What is OpenCode Zen?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-idx="0" onclick="selectOption(this)"><span class="marker">A</span><span>A curated model provider optimized for coding, with pay-as-you-go pricing</span></div>
+      <div class="quiz-opt" data-idx="1" onclick="selectOption(this)"><span class="marker">B</span><span>A meditation app for developers</span></div>
+      <div class="quiz-opt" data-idx="2" onclick="selectOption(this)"><span class="marker">C</span><span>A local-only model that runs on your GPU</span></div>
+      <div class="quiz-opt" data-idx="3" onclick="selectOption(this)"><span class="marker">D</span><span>A subscription plan for OpenCode Pro</span></div>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! Zen provides 75+ curated models with per-token pricing — no subscriptions required.</div>
+    <div class="quiz-feedback wrong-fb">❌ Not quite. Zen is OpenCode's curated model provider with pay-as-you-go pricing and free models for learning.</div>
+    <button class="quiz-submit" disabled onclick="checkAnswer(this)">Check Answer</button>
+  </div>
+
+  <!-- Q3 -->
+  <div class="quiz-block" data-correct="3" id="q3">
+    <h3>Question 3 of 8</h3>
+    <div class="quiz-question">Which of these is a free model available on Zen?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-idx="0" onclick="selectOption(this)"><span class="marker">A</span><span>GPT 5.4</span></div>
+      <div class="quiz-opt" data-idx="1" onclick="selectOption(this)"><span class="marker">B</span><span>Claude Sonnet 4.6</span></div>
+      <div class="quiz-opt" data-idx="2" onclick="selectOption(this)"><span class="marker">C</span><span>Gemini 3.1 Pro</span></div>
+      <div class="quiz-opt" data-idx="3" onclick="selectOption(this)"><span class="marker">D</span><span>MiniMax M2.5 Free</span></div>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! MiniMax M2.5 Free is one of Zen's free models — alongside Big Pickle, Ling 2.6 Flash, Hy3 Preview, Nemotron 3 Super, and GPT 5 Nano.</div>
+    <div class="quiz-feedback wrong-fb">❌ The free model is <strong>MiniMax M2.5 Free</strong>. Zen also offers Big Pickle, Ling 2.6 Flash, Hy3 Preview, Nemotron 3 Super, and GPT 5 Nano for free.</div>
+    <button class="quiz-submit" disabled onclick="checkAnswer(this)">Check Answer</button>
+  </div>
+
+  <!-- Q4 -->
+  <div class="quiz-block" data-correct="1" id="q4">
+    <h3>Question 4 of 8</h3>
+    <div class="quiz-question">How do you switch between Plan mode and Build mode?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-idx="0" onclick="selectOption(this)"><span class="marker">A</span><span>Type <code>/mode</code></span></div>
+      <div class="quiz-opt" data-idx="1" onclick="selectOption(this)"><span class="marker">B</span><span>Press the <code>Tab</code> key</span></div>
+      <div class="quiz-opt" data-idx="2" onclick="selectOption(this)"><span class="marker">C</span><span>Press <code>Ctrl+M</code></span></div>
+      <div class="quiz-opt" data-idx="3" onclick="selectOption(this)"><span class="marker">D</span><span>Type <code>/switch</code></span></div>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! The <code>Tab</code> key toggles between Plan (read-only) and Build (read-write) modes. Look for the indicator in the bottom-right corner.</div>
+    <div class="quiz-feedback wrong-fb">❌ The answer is the <code>Tab</code> key. It's the quickest way to toggle between modes.</div>
+    <button class="quiz-submit" disabled onclick="checkAnswer(this)">Check Answer</button>
+  </div>
+
+  <!-- Q5 -->
+  <div class="quiz-block" data-correct="2" id="q5">
+    <h3>Question 5 of 8</h3>
+    <div class="quiz-question">What does Plan mode do differently from Build mode?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-idx="0" onclick="selectOption(this)"><span class="marker">A</span><span>It uses a cheaper model</span></div>
+      <div class="quiz-opt" data-idx="1" onclick="selectOption(this)"><span class="marker">B</span><span>It runs faster</span></div>
+      <div class="quiz-opt" data-idx="2" onclick="selectOption(this)"><span class="marker">C</span><span>It's read-only — it cannot modify files or run commands</span></div>
+      <div class="quiz-opt" data-idx="3" onclick="selectOption(this)"><span class="marker">D</span><span>It only works with Zen models</span></div>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! Plan mode is read-only. It analyzes and suggests, but never touches your code. This prevents costly mistakes.</div>
+    <div class="quiz-feedback wrong-fb">❌ Plan mode is <strong>read-only</strong> — it cannot modify files or run commands. It's for analysis and planning only.</div>
+    <button class="quiz-submit" disabled onclick="checkAnswer(this)">Check Answer</button>
+  </div>
+
+  <!-- Q6 -->
+  <div class="quiz-block" data-correct="1" id="q6">
+    <h3>Question 6 of 8</h3>
+    <div class="quiz-question">What command generates an AGENTS.md file for your project?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-idx="0" onclick="selectOption(this)"><span class="marker">A</span><span><code>/setup</code></span></div>
+      <div class="quiz-opt" data-idx="1" onclick="selectOption(this)"><span class="marker">B</span><span><code>/init</code></span></div>
+      <div class="quiz-opt" data-idx="2" onclick="selectOption(this)"><span class="marker">C</span><span><code>/agents</code></span></div>
+      <div class="quiz-opt" data-idx="3" onclick="selectOption(this)"><span class="marker">D</span><span><code>/config</code></span></div>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! <code>/init</code> analyzes your project and auto-generates AGENTS.md with project context.</div>
+    <div class="quiz-feedback wrong-fb">❌ The correct command is <code>/init</code>. It analyzes your project structure and creates AGENTS.md automatically.</div>
+    <button class="quiz-submit" disabled onclick="checkAnswer(this)">Check Answer</button>
+  </div>
+
+  <!-- Q7 -->
+  <div class="quiz-block" data-correct="0" id="q7">
+    <h3>Question 7 of 8</h3>
+    <div class="quiz-question">What does the <code>@</code> symbol do in OpenCode prompts?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-idx="0" onclick="selectOption(this)"><span class="marker">A</span><span>References a file in your project as context</span></div>
+      <div class="quiz-opt" data-idx="1" onclick="selectOption(this)"><span class="marker">B</span><span>Mentions another user</span></div>
+      <div class="quiz-opt" data-idx="2" onclick="selectOption(this)"><span class="marker">C</span><span>Tags a GitHub issue</span></div>
+      <div class="quiz-opt" data-idx="3" onclick="selectOption(this)"><span class="marker">D</span><span>Inserts a code snippet</span></div>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! <code>@filename</code> pulls a file into context. OpenCode reads it directly and uses it as reference for its response.</div>
+    <div class="quiz-feedback wrong-fb">❌ The <code>@</code> symbol references project files as context. For example: <code>@src/auth.ts</code> tells OpenCode to read that file.</div>
+    <button class="quiz-submit" disabled onclick="checkAnswer(this)">Check Answer</button>
+  </div>
+
+  <!-- Q8 -->
+  <div class="quiz-block" data-correct="3" id="q8">
+    <h3>Question 8 of 8</h3>
+    <div class="quiz-question">How do you undo the last change made by OpenCode?</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" data-idx="0" onclick="selectOption(this)"><span class="marker">A</span><span><code>Ctrl+Z</code></span></div>
+      <div class="quiz-opt" data-idx="1" onclick="selectOption(this)"><span class="marker">B</span><span><code>/revert</code></span></div>
+      <div class="quiz-opt" data-idx="2" onclick="selectOption(this)"><span class="marker">C</span><span><code>/rollback</code></span></div>
+      <div class="quiz-opt" data-idx="3" onclick="selectOption(this)"><span class="marker">D</span><span><code>/undo</code></span></div>
+    </div>
+    <div class="quiz-feedback correct-fb">✅ Correct! <code>/undo</code> reverts changes and shows your original prompt again, so you can refine it and retry.</div>
+    <div class="quiz-feedback wrong-fb">❌ The correct command is <code>/undo</code>. It reverts the last change and re-displays your original prompt.</div>
+    <button class="quiz-submit" disabled onclick="checkAnswer(this)">Check Answer</button>
+  </div>
+
+  <!-- Cheat Sheet -->
+  <div class="card" style="margin-top:3rem">
+    <h3 style="margin-top:0;color:var(--green)">📋 Quick Reference</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Command</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>opencode</code></td><td>Launch in current directory</td></tr>
+          <tr><td><code>/init</code></td><td>Generate AGENTS.md</td></tr>
+          <tr><td><code>/connect</code></td><td>Set up API provider</td></tr>
+          <tr><td><code>/models</code></td><td>List and switch models</td></tr>
+          <tr><td><code>/undo</code></td><td>Undo last change</td></tr>
+          <tr><td><code>/redo</code></td><td>Redo undone change</td></tr>
+          <tr><td><code>/share</code></td><td>Create shareable link</td></tr>
+          <tr><td><code>Tab</code></td><td>Toggle Plan ↔ Build</td></tr>
+          <tr><td><code>@file</code></td><td>Reference file as context</td></tr>
+          <tr><td><code>!cmd</code></td><td>Run shell command inline</td></tr>
+          <tr><td><code>opencode -p "..."</code></td><td>Non-interactive mode</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>OpenCode Tutorial — April 2026</p>
+  <p style="margin-top:0.3rem"><a href="https://opencode.ai/docs">Official Docs</a> · <a href="https://github.com/anomalyco/opencode">GitHub</a> · <a href="https://opencode.ai/auth">Get Zen API Key</a></p>
+</footer>
+
+<script>
+// ── Progress Bar ──
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  progressBar.style.width = pct + '%';
+});
+
+// ── TOC active state ──
+const sections = document.querySelectorAll('.section, .hero');
+const tocLinks = document.querySelectorAll('.toc a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      tocLinks.forEach(l => l.classList.remove('active'));
+      const id = e.target.id;
+      const link = document.querySelector(`.toc a[href="#${id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => observer.observe(s));
+
+// ── Fade-in on scroll ──
+const fadeObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => fadeObserver.observe(el));
+
+// ── Collapsibles ──
+// ── Sidebar ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+// ── Sidebar active state ──
+const sidebarLinks = document.querySelectorAll('.sidebar a[href^="#"]');
+const sectionObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      sidebarLinks.forEach(l => l.classList.remove('active'));
+      const id = e.target.id;
+      const link = document.querySelector(`.sidebar a[href="#${id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => sectionObserver.observe(s));
+
+// ── Collapsibles ──
+function toggleCollapse(el) { el.classList.toggle('open'); }
+
+// ── Copy code ──
+function copyCode(btn) {
+  const code = btn.parentElement.querySelector('code').textContent;
+  navigator.clipboard.writeText(code);
+  btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = 'Copy', 1500);
+}
+
+// ── Quiz Logic ──
+const answers = {};
+function selectOption(opt) {
+  const block = opt.closest('.quiz-block');
+  if (block.dataset.answered) return;
+  block.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('selected'));
+  opt.classList.add('selected');
+  const idx = opt.dataset.idx;
+  answers[block.id] = parseInt(idx);
+  block.querySelector('.quiz-submit').disabled = false;
+}
+
+function checkAnswer(btn) {
+  const block = btn.closest('.quiz-block');
+  if (block.dataset.answered) return;
+  block.dataset.answered = 'true';
+
+  const correct = parseInt(block.dataset.correct);
+  const chosen = answers[block.id];
+  const opts = block.querySelectorAll('.quiz-opt');
+
+  opts[correct].classList.add('correct');
+  if (chosen !== correct) opts[chosen].classList.add('wrong');
+
+  const fb = block.querySelectorAll('.quiz-feedback');
+  if (chosen === correct) {
+    fb[0].classList.add('show');
+  } else {
+    fb[1].classList.add('show');
+  }
+  btn.style.display = 'none';
+
+  updateScore();
+}
+
+function updateScore() {
+  const total = document.querySelectorAll('.quiz-block').length;
+  let correct = 0;
+  document.querySelectorAll('.quiz-block').forEach(block => {
+    if (block.dataset.answered) {
+      const c = parseInt(block.dataset.correct);
+      const ch = answers[block.id];
+      if (ch === c) correct++;
+    }
+  });
+  const answered = document.querySelectorAll('.quiz-block[data-answered]').length;
+
+  document.getElementById('scoreNum').textContent = `${correct} / ${total}`;
+  document.getElementById('scoreBar').style.width = (correct / total * 100) + '%';
+
+  if (answered === total) {
+    const pct = Math.round(correct / total * 100);
+    let label = '';
+    if (pct === 100) label = '🏆 Perfect score! You\'re an OpenCode expert!';
+    else if (pct >= 75) label = '🎉 Great job! You\'ve got a solid grasp of OpenCode.';
+    else if (pct >= 50) label = '👍 Not bad! Review the sections above to improve.';
+    else label = '📚 Keep learning! Re-read the tutorial and try again.';
+    document.getElementById('scoreLabel').textContent = label;
+  } else {
+    document.getElementById('scoreLabel').textContent = `${answered} of ${total} answered`;
+  }
+}
+</script>
+</body>
+</html>
