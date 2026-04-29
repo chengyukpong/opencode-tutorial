@@ -538,6 +538,58 @@
   .tag-free { background: rgba(0,206,201,0.15); color: var(--green); }
   .tag-paid { background: rgba(253,203,110,0.15); color: var(--orange); }
   .tag-tip { background: rgba(108,92,231,0.12); color: var(--accent2); }
+  .tag-agent { background: rgba(108,92,231,0.15); color: var(--accent2); }
+  .tag-assistant { background: rgba(116,185,255,0.15); color: var(--blue); }
+
+  /* ── Feature Grid ── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.3rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .feature-card:hover { border-color: var(--accent); box-shadow: var(--glow); }
+  .feature-card .feat-icon {
+    font-size: 1.6rem;
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+  .feature-card h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    color: var(--text);
+  }
+  .feature-card p {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* ── Comparison highlight row ── */
+  table .winner td { background: rgba(0,206,201,0.06); }
+  table .winner td:first-child { border-left: 3px solid var(--green); }
+  table .loser td:first-child { border-left: 3px solid var(--red); }
+  .vs-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.15rem 0.6rem;
+    border-radius: 50px;
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+    margin-left: 0.5rem;
+  }
 
   /* ── Animations ── */
   .fade-in {
@@ -584,6 +636,7 @@
   <div class="sidebar-section">
     <div class="sidebar-section-title">Getting Started</div>
     <a href="#hero" onclick="closeSidebar()"><span class="icon">🏠</span> Overview</a>
+    <a href="#whatis" onclick="closeSidebar()"><span class="icon">💡</span> What Is OpenCode?</a>
     <a href="#install" onclick="closeSidebar()"><span class="icon">📦</span> Installation</a>
     <a href="#models" onclick="closeSidebar()"><span class="icon">🤖</span> Model Setup & Zen</a>
   </div>
@@ -608,6 +661,7 @@
 <!-- Right-side dot nav (desktop only) -->
 <nav class="toc" id="toc">
   <a href="#hero" title="Top"></a>
+  <a href="#whatis" title="What Is OpenCode?"></a>
   <a href="#install" title="Installation"></a>
   <a href="#models" title="Models"></a>
   <a href="#modes" title="Plan vs Build"></a>
@@ -622,6 +676,140 @@
     <h1>OpenCode Tutorial</h1>
     <p>The interactive guide to mastering the open-source AI coding agent for the terminal.</p>
     <a href="#install" class="hero-btn">Start Learning ↓</a>
+  </div>
+</section>
+
+<!-- ═══ WHAT IS OPENCODE ═══ -->
+<section class="section fade-in" id="whatis">
+  <span class="section-label">00 — Overview</span>
+  <h2>What Is OpenCode?</h2>
+  <p>OpenCode is an <strong>open-source AI coding agent</strong> that runs in your terminal. Unlike traditional code completion tools, it can <em>understand your entire project</em>, execute shell commands, read and write files, run tests, search the web, and autonomously work through complex tasks — all from a TUI (terminal user interface) you can launch from any project directory.</p>
+  <p style="margin-top:0.8rem">Think of it as a senior developer pair-programming partner that lives in your terminal: you describe what you want, and it plans the changes, edits the code, runs the build, and iterates until the job is done.</p>
+
+  <h3 style="margin-top:2rem">What Makes It an <em>Agent</em>? <span class="tag tag-agent">AGENT</span></h3>
+  <p>A coding agent goes beyond autocomplete. It operates in a loop — observing, planning, acting, and verifying — until the task is complete:</p>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <span class="feat-icon">🔍</span>
+      <h4>Reads Your Codebase</h4>
+      <p>Indexes your project structure, reads files, searches for patterns — understands context, not just the current line.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feat-icon">✏️</span>
+      <h4>Edits &amp; Creates Files</h4>
+      <p>Makes precise multi-file edits, creates new modules, refactors across the codebase with surgical accuracy.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feat-icon">💻</span>
+      <h4>Runs Shell Commands</h4>
+      <p>Executes build scripts, installs dependencies, runs tests, and reads terminal output to verify its own work.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feat-icon">🔄</span>
+      <h4>Self-Correcting Loop</h4>
+      <p>If a test fails or a build breaks, it reads the error, fixes the code, and retries — without you lifting a finger.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:2.5rem">How Is It Different from GitHub Copilot? <span class="vs-badge">VS</span></h3>
+  <p>GitHub Copilot has evolved far beyond autocomplete — it now includes <strong>agent mode</strong> in IDEs, a <strong>cloud agent</strong> for autonomous PR workflows, and a <strong>terminal CLI agent</strong> (GA since Feb 2026) with plan mode and autopilot. Both are coding agents. But they take fundamentally different approaches:</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28%">Aspect</th>
+          <th style="width:36%">OpenCode <span class="tag tag-agent">AGENT</span></th>
+          <th style="width:36%">GitHub Copilot <span class="tag tag-agent">AGENT</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>What it is</strong></td>
+          <td>Open-source coding agent — terminal, desktop, and IDE</td>
+          <td>Coding agent suite — IDE agent mode, CLI agent, cloud agent, code review</td>
+        </tr>
+        <tr>
+          <td><strong>Philosophy</strong></td>
+          <td>Terminal-first, bring-your-own-key, user controls the stack</td>
+          <td>IDE-first &amp; GitHub-native, tight integration with issues/PRs/actions</td>
+        </tr>
+        <tr>
+          <td><strong>Terminal agent</strong></td>
+          <td>Native TUI — the primary interface, built from the ground up for the terminal</td>
+          <td>Copilot CLI (GA Feb 2026) — plan mode, autopilot mode, built-in specialized agents</td>
+        </tr>
+        <tr>
+          <td><strong>IDE agent</strong></td>
+          <td>Available as IDE extension (secondary to TUI)</td>
+          <td>Agent mode in VS Code &amp; JetBrains — edits files, runs commands, iterates until done</td>
+        </tr>
+        <tr>
+          <td><strong>Cloud agent</strong></td>
+          <td>❌ No cloud agent — runs locally on your machine</td>
+          <td>✅ Assign GitHub issues to Copilot — it researches, plans, and opens PRs autonomously</td>
+        </tr>
+        <tr>
+          <td><strong>Plan &amp; build modes</strong></td>
+          <td>✅ Plan mode + Build mode (Tab to switch)</td>
+          <td>✅ Plan mode (Shift+Tab in CLI) + Autopilot mode for full autonomy</td>
+        </tr>
+        <tr>
+          <td><strong>Shell access</strong></td>
+          <td>Full — any command, any tool, no restrictions</td>
+          <td>Full in CLI &amp; agent mode — runs builds, tests, git, Docker</td>
+        </tr>
+        <tr>
+          <td><strong>Model choice</strong></td>
+          <td>75+ models: Claude, GPT, Gemini, Llama, Mistral — any provider, any key</td>
+          <td>Curated: Claude Sonnet 4.5, GPT series, Auto mode — managed by GitHub</td>
+        </tr>
+        <tr>
+          <td><strong>Open source</strong></td>
+          <td>✅ MIT license — audit, fork, self-host, modify</td>
+          <td>❌ Proprietary — closed source, hosted by GitHub/Microsoft</td>
+        </tr>
+        <tr>
+          <td><strong>Self-hostable</strong></td>
+          <td>Yes — run on your own infra, air-gapped, no telemetry</td>
+          <td>No — requires GitHub account, sends data to GitHub servers</td>
+        </tr>
+        <tr>
+          <td><strong>Pricing</strong></td>
+          <td>Free tool — you pay only for API token usage (or use free models)</td>
+          <td>Subscription: $10–39/month (includes premium request allowance)</td>
+        </tr>
+        <tr>
+          <td><strong>Project context</strong></td>
+          <td>AGENTS.md file — fully customizable, lives in your repo</td>
+          <td>Custom instructions, Copilot Spaces, Copilot Memory (auto-learns repo patterns)</td>
+        </tr>
+        <tr>
+          <td><strong>Ecosystem</strong></td>
+          <td>Standalone — works with any git host, any CI, any workflow</td>
+          <td>GitHub-native — issues → agent → PR → code review → merge, all in one flow</td>
+        </tr>
+        <tr>
+          <td><strong>Extensibility</strong></td>
+          <td>Skills system, MCP support, custom tools</td>
+          <td>MCP, plugins, skills, GitHub Apps integration</td>
+        </tr>
+        <tr>
+          <td><strong>Best for</strong></td>
+          <td>CLI power users, open-source advocates, multi-provider flexibility, privacy-sensitive work</td>
+          <td>Teams already on GitHub, enterprise workflows, seamless issue→PR automation</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <p><span class="tag tag-tip">💡 NOT EITHER/OR</span> Many developers use <strong>both</strong>. Copilot for its GitHub-integrated workflow (assign issue → get PR), OpenCode for terminal-first work and multi-provider flexibility. They complement each other well.</p>
+  </div>
+
+  <div class="card">
+    <p><span class="tag tag-tip">🔑 THE REAL DIFFERENCE</span> Both are autonomous coding agents now. The core trade-off is <strong>open vs. closed</strong>: OpenCode is open-source, bring-your-own-key, and terminal-native. Copilot is proprietary, subscription-based, and deeply woven into GitHub's ecosystem. Pick the one that fits your workflow and values.</p>
   </div>
 </section>
 
